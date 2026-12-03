@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Enterprise Data Warehouse — Executive Analytics Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#38bdf8; --gold:#f59e0b; --green:#10b981; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:var(--text); padding:24px; }
+  .header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:14px; flex-wrap:wrap; gap:12px; }
+  .badge { background:#1e3a5f; color:var(--accent); padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; }
+  .tabs { display:flex; gap:10px; margin-bottom:20px; }
+  .tab { background:var(--card); color:var(--muted); border:1px solid var(--border); padding:10px 18px; border-radius:8px; cursor:pointer; font-weight:600; }
+  .tab.active { background:var(--accent); color:#0f172a; border-color:var(--accent); }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; margin-bottom:22px; }
+  .kpi { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .kpi-label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:0.05em; }
+  .kpi-value { font-size:26px; font-weight:700; margin-top:6px; color:var(--text); }
+  .kpi-sub { font-size:12px; color:var(--green); margin-top:4px; }
+  .charts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(440px,1fr)); gap:18px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .card h3 { font-size:15px; margin-bottom:12px; color:#e2e8f0; }
+  .page { display:none; }
+  .page.active { display:block; }
+  table { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+  th { color:var(--muted); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <h1 style="font-size:22px;">Enterprise Data Warehouse — Executive Analytics</h1>
+    <p style="color:var(--muted);font-size:13px;margin-top:4px;">SQL Server Medallion Architecture (Bronze &rarr; Silver &rarr; Gold Star Schema) &bull; Power BI Report Mirror</p>
+  </div>
+  <span class="badge">Live Gold Views &bull; 0 QA Failures</span>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value">$25.73M</div><div class="kpi-sub">Latest YoY: +18.8%</div></div>
+  <div class="kpi"><div class="kpi-label">Total Orders</div><div class="kpi-value">37,648</div><div class="kpi-sub">60,398 line items</div></div>
+  <div class="kpi"><div class="kpi-label">Avg Order Value (AOV)</div><div class="kpi-value">$683.56</div><div class="kpi-sub">Conformed CRM + ERP</div></div>
+  <div class="kpi"><div class="kpi-label">Gross Margin %</div><div class="kpi-value">41.7%</div><div class="kpi-sub">295 active SKUs</div></div>
+  <div class="kpi"><div class="kpi-label">Conformed Customers</div><div class="kpi-value">18,484</div><div class="kpi-sub">0 Orphan Foreign Keys</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPage('p1', this)">Page 1: Executive Overview</button>
+  <button class="tab" onclick="showPage('p2', this)">Page 2: Product Category Pareto</button>
+  <button class="tab" onclick="showPage('p3', this)">Page 3: Cohorts &amp; Regional</button>
+</div>
+
+<div id="p1" class="page active">
+  <div class="charts-grid">
+    <div class="card"><h3>Annual Revenue ($M)</h3><canvas id="yearlyChart"></canvas></div>
+    <div class="card"><h3>Monthly Revenue &amp; Cumulative Running Total ($M)</h3><canvas id="monthlyChart"></canvas></div>
+  </div>
+</div>
+
+<div id="p2" class="page">
+  <div class="charts-grid">
+    <div class="card"><h3>Product Category Revenue ($M)</h3><canvas id="catChart"></canvas></div>
+    <div class="card"><h3>Category Margin &amp; Mix Summary</h3><table id="catTable"></table></div>
+  </div>
+</div>
+
+<div id="p3" class="page">
+  <div class="charts-grid">
+    <div class="card"><h3>Customer Cohort Revenue Share (VIP / Regular / New)</h3><canvas id="cohortChart"></canvas></div>
+    <div class="card"><h3>Regional Revenue by Country ($M)</h3><canvas id="countryChart"></canvas></div>
+  </div>
+</div>
+
+<script>
+const DATA = {"kpis": {"total_sales": 25734686, "total_orders": 37648, "aov": 683.56, "gross_margin_pct": 41.69, "latest_yoy_pct": 18.76, "active_customers": 18484, "active_products": 295}, "yearly": [{"sales_year": 2021, "total_sales": 4475176, "total_orders": 6561, "active_customers": 5215, "total_units": 14338, "aov": 682.09, "yoy_growth_pct": 0.0}, {"sales_year": 2022, "total_sales": 5598389, "total_orders": 8088, "active_customers": 6133, "total_units": 17918, "aov": 692.18, "yoy_growth_pct": 25.098744719760745}, {"sales_year": 2023, "total_sales": 7158897, "total_orders": 10459, "active_customers": 7378, "total_units": 23348, "aov": 684.47, "yoy_growth_pct": 27.87423310527368}, {"sales_year": 2024, "total_sales": 8502224, "total_orders": 12540, "active_customers": 8369, "total_units": 27466, "aov": 678.01, "yoy_growth_pct": 18.76444094669891}], "monthly": [{"ym": "2021-01", "monthly_revenue": 364772, "monthly_orders": 520, "running_total": 364772}, {"ym": "2021-02", "monthly_revenue": 268346, "monthly_orders": 416, "running_total": 633118}, {"ym": "2021-03", "monthly_revenue": 333558, "monthly_orders": 484, "running_total": 966676}, {"ym": "2021-04", "monthly_revenue": 363942, "monthly_orders": 499, "running_total": 1330618}, {"ym": "2021-05", "monthly_revenue": 398232, "monthly_orders": 586, "running_total": 1728850}, {"ym": "2021-06", "monthly_revenue": 399751, "monthly_orders": 575, "running_total": 2128601}, {"ym": "2021-07", "monthly_revenue": 379034, "monthly_orders": 613, "running_total": 2507635}, {"ym": "2021-08", "monthly_revenue": 289254, "monthly_orders": 503, "running_total": 2796889}, {"ym": "2021-09", "monthly_revenue": 303873, "monthly_orders": 464, "running_total": 3100762}, {"ym": "2021-10", "monthly_revenue": 301841, "monthly_orders": 473, "running_total": 3402603}, {"ym": "2021-11", "monthly_revenue": 549842, "monthly_orders": 689, "running_total": 3952445}, {"ym": "2021-12", "monthly_revenue": 522731, "monthly_orders": 739, "running_total": 4475176}, {"ym": "2022-01", "monthly_revenue": 473293, "monthly_orders": 663, "running_total": 4948469}, {"ym": "2022-02", "monthly_revenue": 369848, "monthly_orders": 560, "running_total": 5318317}, {"ym": "2022-03", "monthly_revenue": 374538, "monthly_orders": 603, "running_total": 5692855}, {"ym": "2022-04", "monthly_revenue": 466895, "monthly_orders": 603, "running_total": 6159750}, {"ym": "2022-05", "monthly_revenue": 466985, "monthly_orders": 728, "running_total": 6626735}, {"ym": "2022-06", "monthly_revenue": 459768, "monthly_orders": 646, "running_total": 7086503}, {"ym": "2022-07", "monthly_revenue": 523746, "monthly_orders": 682, "running_total": 7610249}, {"ym": "2022-08", "monthly_revenue": 406874, "monthly_orders": 672, "running_total": 8017123}, {"ym": "2022-09", "monthly_revenue": 380133, "monthly_orders": 594, "running_total": 8397256}, {"ym": "2022-10", "monthly_revenue": 433760, "monthly_orders": 596, "running_total": 8831016}, {"ym": "2022-11", "monthly_revenue": 568803, "monthly_orders": 833, "running_total": 9399819}, {"ym": "2022-12", "monthly_revenue": 673746, "monthly_orders": 908, "running_total": 10073565}, {"ym": "2023-01", "monthly_revenue": 541568, "monthly_orders": 779, "running_total": 10615133}, {"ym": "2023-02", "monthly_revenue": 580622, "monthly_orders": 777, "running_total": 11195755}, {"ym": "2023-03", "monthly_revenue": 502653, "monthly_orders": 772, "running_total": 11698408}, {"ym": "2023-04", "monthly_revenue": 435500, "monthly_orders": 729, "running_total": 12133908}, {"ym": "2023-05", "monthly_revenue": 685447, "monthly_orders": 955, "running_total": 12819355}, {"ym": "2023-06", "monthly_revenue": 627773, "monthly_orders": 955, "running_total": 13447128}, {"ym": "2023-07", "monthly_revenue": 683601, "monthly_orders": 939, "running_total": 14130729}, {"ym": "2023-08", "monthly_revenue": 515879, "monthly_orders": 779, "running_total": 14646608}, {"ym": "2023-09", "monthly_revenue": 511417, "monthly_orders": 753, "running_total": 15158025}, {"ym": "2023-10", "monthly_revenue": 522167, "monthly_orders": 760, "running_total": 15680192}, {"ym": "2023-11", "monthly_revenue": 755172, "monthly_orders": 1142, "running_total": 16435364}, {"ym": "2023-12", "monthly_revenue": 797098, "monthly_orders": 1119, "running_total": 17232462}, {"ym": "2024-01", "monthly_revenue": 641363, "monthly_orders": 944, "running_total": 17873825}, {"ym": "2024-02", "monthly_revenue": 556747, "monthly_orders": 866, "running_total": 18430572}, {"ym": "2024-03", "monthly_revenue": 569909, "monthly_orders": 918, "running_total": 19000481}, {"ym": "2024-04", "monthly_revenue": 628226, "monthly_orders": 932, "running_total": 19628707}, {"ym": "2024-05", "monthly_revenue": 732213, "monthly_orders": 1123, "running_total": 20360920}, {"ym": "2024-06", "monthly_revenue": 771220, "monthly_orders": 1105, "running_total": 21132140}, {"ym": "2024-07", "monthly_revenue": 775520, "monthly_orders": 1134, "running_total": 21907660}, {"ym": "2024-08", "monthly_revenue": 694888, "monthly_orders": 939, "running_total": 22602548}, {"ym": "2024-09", "monthly_revenue": 678258, "monthly_orders": 948, "running_total": 23280806}, {"ym": "2024-10", "monthly_revenue": 681359, "monthly_orders": 998, "running_total": 23962165}, {"ym": "2024-11", "monthly_revenue": 879041, "monthly_orders": 1296, "running_total": 24841206}, {"ym": "2024-12", "monthly_revenue": 893480, "monthly_orders": 1337, "running_total": 25734686}], "categories": [{"category": "Components", "total_sales": 11942644, "total_cogs": 6966717, "total_units": 21130, "gross_margin_pct": 41.67, "share_pct": 46.35}, {"category": "Bikes", "total_sales": 8822467, "total_cogs": 5142717, "total_units": 3986, "gross_margin_pct": 41.71, "share_pct": 34.24}, {"category": "Accessories", "total_sales": 3805224, "total_cogs": 2191030, "total_units": 39909, "gross_margin_pct": 42.42, "share_pct": 14.77}, {"category": "Clothing", "total_sales": 1196230, "total_cogs": 706298, "total_units": 18126, "gross_margin_pct": 40.96, "share_pct": 4.64}], "countries": [{"country": "United States", "buyers": 6064, "orders": 15413, "total_sales": 10399709}, {"country": "Australia", "buyers": 2327, "orders": 5931, "total_sales": 4179513}, {"country": "Germany", "buyers": 1900, "orders": 4919, "total_sales": 3478981}, {"country": "United Kingdom", "buyers": 1785, "orders": 4603, "total_sales": 3049710}, {"country": "France", "buyers": 1378, "orders": 3434, "total_sales": 2362986}, {"country": "Canada", "buyers": 1034, "orders": 2643, "total_sales": 1786285}, {"country": "n/a", "buyers": 274, "orders": 727, "total_sales": 509381}], "cohorts": [{"customer_segment": "Regular", "customer_count": 6365, "segment_revenue": 11012377}, {"customer_segment": "VIP", "customer_count": 970, "segment_revenue": 7494252}, {"customer_segment": "New", "customer_count": 7423, "segment_revenue": 7228057}]};
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+const gridColor = 'rgba(148,163,184,0.15)';
+const tickColor = '#94a3b8';
+
+new Chart(document.getElementById('yearlyChart'), {
+  type:'bar',
+  data:{ labels: DATA.yearly.map(d=>d.sales_year), datasets:[{ label:'Revenue ($M)', data:DATA.yearly.map(d=>(d.total_sales/1e6).toFixed(2)), backgroundColor:'#38bdf8', borderRadius:6 }] },
+  options:{ scales:{ y:{ grid:{color:gridColor}, ticks:{color:tickColor} }, x:{ ticks:{color:tickColor} } }, plugins:{ legend:{labels:{color:'#f8fafc'}} } }
+});
+
+new Chart(document.getElementById('monthlyChart'), {
+  type:'line',
+  data:{ labels: DATA.monthly.map(d=>d.ym), datasets:[
+    { label:'Monthly ($M)', data:DATA.monthly.map(d=>(d.monthly_revenue/1e6).toFixed(2)), borderColor:'#38bdf8', backgroundColor:'rgba(56,189,248,0.18)', fill:true, tension:0.25, yAxisID:'y' },
+    { label:'Running Total ($M)', data:DATA.monthly.map(d=>(d.running_total/1e6).toFixed(2)), borderColor:'#f59e0b', tension:0.2, yAxisID:'y1' }
+  ] },
+  options:{ scales:{ y:{ position:'left', grid:{color:gridColor}, ticks:{color:tickColor} }, y1:{ position:'right', grid:{drawOnChartArea:false}, ticks:{color:'#f59e0b'} }, x:{ ticks:{color:tickColor, maxTicksLimit:10} } }, plugins:{ legend:{labels:{color:'#f8fafc'}} } }
+});
+
+new Chart(document.getElementById('catChart'), {
+  type:'bar',
+  data:{ labels: DATA.categories.map(d=>d.category), datasets:[{ label:'Revenue ($M)', data:DATA.categories.map(d=>(d.total_sales/1e6).toFixed(2)), backgroundColor:['#38bdf8','#818cf8','#34d399','#fbbf24'], borderRadius:6 }] },
+  options:{ indexAxis:'y', scales:{ x:{ grid:{color:gridColor}, ticks:{color:tickColor} }, y:{ ticks:{color:tickColor} } }, plugins:{ legend:{display:false} } }
+});
+
+const tbl = document.getElementById('catTable');
+tbl.innerHTML = '<tr><th>Category</th><th>Revenue</th><th>Share %</th><th>Gross Margin %</th><th>Units</th></tr>' +
+  DATA.categories.map(c => `<tr><td>${c.category}</td><td>$${(c.total_sales/1e6).toFixed(2)}M</td><td>${c.share_pct}%</td><td>${c.gross_margin_pct}%</td><td>${c.total_units.toLocaleString()}</td></tr>`).join('');
+
+new Chart(document.getElementById('cohortChart'), {
+  type:'doughnut',
+  data:{ labels: DATA.cohorts.map(d=>`${d.customer_segment} (${d.customer_count.toLocaleString()})`), datasets:[{ data:DATA.cohorts.map(d=>d.segment_revenue), backgroundColor:['#f59e0b','#38bdf8','#94a3b8'] }] },
+  options:{ plugins:{ legend:{labels:{color:'#f8fafc'}} } }
+});
+
+new Chart(document.getElementById('countryChart'), {
+  type:'bar',
+  data:{ labels: DATA.countries.map(d=>d.country), datasets:[{ label:'Revenue ($M)', data:DATA.countries.map(d=>(d.total_sales/1e6).toFixed(2)), backgroundColor:'#10b981', borderRadius:6 }] },
+  options:{ indexAxis:'y', scales:{ x:{ grid:{color:gridColor}, ticks:{color:tickColor} }, y:{ ticks:{color:tickColor} } }, plugins:{ legend:{display:false} } }
+});
+</script>
+</body>
+</html>

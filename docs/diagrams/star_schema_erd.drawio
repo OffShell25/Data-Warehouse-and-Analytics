@@ -1,0 +1,45 @@
+<mxfile host="app.diagrams.net" modified="2025-04-15T10:00:00.000Z" agent="Draw.io" version="24.0.0">
+  <diagram id="star-schema-erd" name="Gold Layer Star Schema ERD">
+    <mxGraphModel dx="1200" dy="720" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="erd_title" value="Gold Layer — Star Schema Data Model (1-to-Many Single-Direction)" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=18;fontColor=#1B2A4A;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="700" height="35" as="geometry" />
+        </mxCell>
+
+        <!-- Fact Table Center -->
+        <mxCell id="fact_sales" value="gold.fact_sales (FACT)&#xa;───────────────────────&#xa;order_number : NVARCHAR(50)&#xa;FK customer_key : INT&#xa;FK product_key : INT&#xa;FK order_date : DATE&#xa;shipping_date : DATE&#xa;due_date : DATE&#xa;sales_amount : INT&#xa;quantity : INT&#xa;price : INT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontStyle=1;align=left;spacingLeft=12;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="210" width="270" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- Dim Customers Left -->
+        <mxCell id="dim_customers" value="gold.dim_customers (DIM)&#xa;───────────────────────&#xa;PK customer_key : INT&#xa;customer_id : INT&#xa;customer_number : NVARCHAR(50)&#xa;first_name : NVARCHAR(50)&#xa;last_name : NVARCHAR(50)&#xa;country : NVARCHAR(50)&#xa;marital_status : NVARCHAR(20)&#xa;gender : NVARCHAR(20)&#xa;birthdate : DATE&#xa;create_date : DATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=left;spacingLeft=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="185" width="270" height="260" as="geometry" />
+        </mxCell>
+
+        <!-- Dim Products Right -->
+        <mxCell id="dim_products" value="gold.dim_products (DIM)&#xa;───────────────────────&#xa;PK product_key : INT&#xa;product_id : INT&#xa;product_number : NVARCHAR(50)&#xa;product_name : NVARCHAR(100)&#xa;category_id : NVARCHAR(50)&#xa;category : NVARCHAR(50)&#xa;subcategory : NVARCHAR(50)&#xa;maintenance : NVARCHAR(20)&#xa;cost : INT&#xa;product_line : NVARCHAR(50)&#xa;start_date : DATE" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6;align=left;spacingLeft=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="850" y="180" width="270" height="270" as="geometry" />
+        </mxCell>
+
+        <!-- Dim Date Bottom -->
+        <mxCell id="dim_date" value="gold.dim_date (DIM — Date Table)&#xa;───────────────────────────────&#xa;PK date : DATE   |   date_key : INT&#xa;year : INT   |   quarter_label : VARCHAR&#xa;month_number : INT   |   month_name : VARCHAR&#xa;year_month : CHAR(7)   |   is_weekend : BIT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5F5E3;strokeColor=#1E8449;align=left;spacingLeft=12;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="415" y="520" width="340" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- Relationships 1:* -->
+        <mxCell id="rel_cust" value="1 : *" edge="1" parent="1" source="dim_customers" target="fact_sales" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#1B2A4A;fontStyle=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_prod" value="1 : *" edge="1" parent="1" source="dim_products" target="fact_sales" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#1B2A4A;fontStyle=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_date" value="1 : *" edge="1" parent="1" source="dim_date" target="fact_sales" style="edgeStyle=orthogonalEdgeStyle;strokeWidth=2;strokeColor=#1B2A4A;fontStyle=1;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

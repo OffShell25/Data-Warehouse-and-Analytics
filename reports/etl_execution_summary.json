@@ -1,0 +1,182 @@
+{
+  "server": ".\\SQLEXPRESS",
+  "timings_seconds": {
+    "init_database": 0.553,
+    "bronze_load": 1.126,
+    "silver_load": 1.543,
+    "gold_deploy": 2.203,
+    "total_etl_pipeline": 16.326
+  },
+  "row_counts": {
+    "bronze.crm_cust_info": 18494,
+    "bronze.crm_prd_info": 397,
+    "bronze.crm_sales_details": 60398,
+    "bronze.erp_cust_az12": 18484,
+    "bronze.erp_loc_a101": 18484,
+    "bronze.erp_px_cat_g1v2": 37,
+    "silver.crm_cust_info": 18484,
+    "silver.crm_prd_info": 397,
+    "silver.crm_sales_details": 60398,
+    "gold.dim_customers": 18484,
+    "gold.dim_products": 295,
+    "gold.fact_sales": 60398
+  },
+  "qa_silver": [
+    {
+      "check_name": "silver_cust_duplicate_or_null_pk",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_cust_invalid_domain_values",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_cust_unwanted_whitespace",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_erp_az12_prefix_or_future_bdate",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_erp_loc_dirty_id_or_country",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_prd_inverted_date_range",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_prd_negative_or_null_cost",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_sales_broken_arithmetic",
+      "fail_count": 0
+    },
+    {
+      "check_name": "silver_sales_order_after_ship_or_due",
+      "fail_count": 0
+    }
+  ],
+  "qa_gold": [
+    {
+      "check_name": "gold_dim_customers_duplicate_sk",
+      "fail_count": 0
+    },
+    {
+      "check_name": "gold_dim_products_duplicate_sk",
+      "fail_count": 0
+    },
+    {
+      "check_name": "gold_fact_sales_invalid_measures",
+      "fail_count": 0
+    },
+    {
+      "check_name": "gold_fact_sales_orphan_customer_fk",
+      "fail_count": 0
+    },
+    {
+      "check_name": "gold_fact_sales_orphan_product_fk",
+      "fail_count": 0
+    }
+  ],
+  "kpis": {
+    "total_sales": 25734686,
+    "total_orders": 37648,
+    "aov": 683.56,
+    "gross_margin_pct": 41.69,
+    "latest_yoy_pct": 18.76,
+    "active_customers": 18484,
+    "active_products": 295
+  },
+  "yearly": [
+    {
+      "sales_year": 2021,
+      "total_sales": 4475176,
+      "total_orders": 6561,
+      "active_customers": 5215,
+      "total_units": 14338,
+      "aov": 682.09,
+      "yoy_growth_pct": 0.0
+    },
+    {
+      "sales_year": 2022,
+      "total_sales": 5598389,
+      "total_orders": 8088,
+      "active_customers": 6133,
+      "total_units": 17918,
+      "aov": 692.18,
+      "yoy_growth_pct": 25.098744719760745
+    },
+    {
+      "sales_year": 2023,
+      "total_sales": 7158897,
+      "total_orders": 10459,
+      "active_customers": 7378,
+      "total_units": 23348,
+      "aov": 684.47,
+      "yoy_growth_pct": 27.87423310527368
+    },
+    {
+      "sales_year": 2024,
+      "total_sales": 8502224,
+      "total_orders": 12540,
+      "active_customers": 8369,
+      "total_units": 27466,
+      "aov": 678.01,
+      "yoy_growth_pct": 18.76444094669891
+    }
+  ],
+  "categories": [
+    {
+      "category": "Components",
+      "total_sales": 11942644,
+      "total_cogs": 6966717,
+      "total_units": 21130,
+      "gross_margin_pct": 41.67,
+      "share_pct": 46.35
+    },
+    {
+      "category": "Bikes",
+      "total_sales": 8822467,
+      "total_cogs": 5142717,
+      "total_units": 3986,
+      "gross_margin_pct": 41.71,
+      "share_pct": 34.24
+    },
+    {
+      "category": "Accessories",
+      "total_sales": 3805224,
+      "total_cogs": 2191030,
+      "total_units": 39909,
+      "gross_margin_pct": 42.42,
+      "share_pct": 14.77
+    },
+    {
+      "category": "Clothing",
+      "total_sales": 1196230,
+      "total_cogs": 706298,
+      "total_units": 18126,
+      "gross_margin_pct": 40.96,
+      "share_pct": 4.64
+    }
+  ],
+  "cohorts": [
+    {
+      "customer_segment": "Regular",
+      "customer_count": 6365,
+      "segment_revenue": 11012377
+    },
+    {
+      "customer_segment": "VIP",
+      "customer_count": 970,
+      "segment_revenue": 7494252
+    },
+    {
+      "customer_segment": "New",
+      "customer_count": 7423,
+      "segment_revenue": 7228057
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+// =============================================================================
+// Power BI DAX Measure Library — Gold Star Schema (DataWarehouse)
+// Model Relationships:
+//   dim_customers[customer_key] (1) ---> (*) fact_sales[customer_key]   (Single)
+//   dim_products[product_key]   (1) ---> (*) fact_sales[product_key]    (Single)
+//   dim_date[date]              (1) ---> (*) fact_sales[order_date]     (Single)
+// =============================================================================
+
+// --- Core Revenue & Volume Measures ---
+
+Total Sales =
+SUM ( fact_sales[sales_amount] )
+
+Total Units Sold =
+SUM ( fact_sales[quantity] )
+
+Total Orders =
+DISTINCTCOUNT ( fact_sales[order_number] )
+
+Active Customers =
+DISTINCTCOUNT ( fact_sales[customer_key] )
+
+Average Order Value (AOV) =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+Total COGS =
+SUMX (
+    fact_sales,
+    fact_sales[quantity] * RELATED ( dim_products[cost] )
+)
+
+Gross Margin =
+[Total Sales] - [Total COGS]
+
+Gross Margin % =
+DIVIDE ( [Gross Margin], [Total Sales], 0 )
+
+
+// --- Time Intelligence Measures (Requires Dedicated dim_date Marked as Date Table) ---
+
+Previous Year Sales =
+CALCULATE (
+    [Total Sales],
+    SAMEPERIODLASTYEAR ( dim_date[date] )
+)
+
+YoY Revenue Growth $ =
+[Total Sales] - [Previous Year Sales]
+
+YoY Revenue Growth % =
+DIVIDE (
+    [Total Sales] - [Previous Year Sales],
+    [Previous Year Sales],
+    BLANK ()
+)
+
+Sales YTD =
+TOTALYTD (
+    [Total Sales],
+    dim_date[date]
+)
+
+Running Total Sales =
+CALCULATE (
+    [Total Sales],
+    FILTER (
+        ALLSELECTED ( dim_date[date] ),
+        dim_date[date] <= MAX ( dim_date[date] )
+    )
+)
+
+Rolling 3-Month Sales =
+CALCULATE (
+    [Total Sales],
+    DATESINPERIOD (
+        dim_date[date],
+        MAX ( dim_date[date] ),
+        -3,
+        MONTH
+    )
+)
+
+
+// --- Product Mix & Pareto Measures ---
+
+All Category Sales =
+CALCULATE (
+    [Total Sales],
+    ALLSELECTED ( dim_products[category] )
+)
+
+Category Revenue Share % =
+DIVIDE ( [Total Sales], [All Category Sales], 0 )
+
+
+// --- Customer Cohort Segmentation (VIP / Regular / New) ---
+// VIP     : Lifespan >= 12 months AND Total Spend >= $5,000
+// Regular : Lifespan >= 12 months AND Total Spend <  $5,000
+// New     : Lifespan <  12 months
+
+Customer Lifespan Months =
+DATEDIFF (
+    MIN ( fact_sales[order_date] ),
+    MAX ( fact_sales[order_date] ),
+    MONTH
+)
+
+Customer Segment =
+VAR _Spend = [Total Sales]
+VAR _Lifespan = [Customer Lifespan Months]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( _Spend ), BLANK (),
+        _Lifespan >= 12 && _Spend >= 5000, "VIP",
+        _Lifespan >= 12 && _Spend < 5000, "Regular",
+        "New"
+    )
