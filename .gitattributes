@@ -1,0 +1,3 @@
+# Preserve LF line endings in CSV extracts for cross-platform SQL Server BULK INSERT
+*.csv text eol=lf
+*.sql text eol=lf
